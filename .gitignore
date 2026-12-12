@@ -1,0 +1,42 @@
+# dependencies & build output
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets & local env (only .env.example is committed)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# logs & debug
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# local tooling, screenshots & internal working files
+.shots/
+.claude/
+coverage/
+.scratch/
+.data/
+
+# working documents and one-off scripts (not needed to run the app)
+KaamSakshi_Claude_Handoff/
+AGENTS.md
+seed/
+.next-prod/

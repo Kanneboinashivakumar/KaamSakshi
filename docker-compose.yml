@@ -1,0 +1,11 @@
+services:
+  kaamsakshi:
+    build: .
+    image: kaamsakshi:latest
+    ports:
+      - "${PORT:-3000}:3000"
+    # Optional: API keys. The app starts in demo mode when this file is missing or empty.
+    env_file:
+      - path: .env.local
+        required: false
+    restart: unless-stopped
