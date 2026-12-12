@@ -65,9 +65,11 @@ export default function HouseholdHome() {
           return (
             <Link key={c.id} href={`/deals/${c.id}`} className="hh-arr">
               <Avatar name={c.counterpart} size={50} />
-              <span className="who"><strong>{c.counterpart}</strong><small>{t ? t.duties.map((d: string) => SERVICE_LABEL[d] ?? d).join(' + ') : 'Arrangement'}</small></span>
-              {t && <span className="when"><span><Icon name="calendar" size={15} /> {t.frequency === 'recurring' ? daysLabel(t.days) : t.frequency.replace('_', ' ')}</span><span><Icon name="clock" size={15} /> {ampm(t.start_time)} – {ampm(t.end_time)}</span></span>}
-              <Pill tone={c.status === 'active' ? 'green' : 'amber'}>{c.status === 'active' ? '● Ongoing' : 'Starts ' + (t ? dayLabel(t.start_date) : 'soon')}</Pill>
+              <span className="who">
+                <span className="top"><strong>{c.counterpart}</strong><Pill tone={c.status === 'active' ? 'green' : 'amber'}>{c.status === 'active' ? '● Ongoing' : 'Starts ' + (t ? dayLabel(t.start_date) : 'soon')}</Pill></span>
+                <small>{t ? t.duties.map((d: string) => SERVICE_LABEL[d] ?? d).join(' + ') : 'Arrangement'}</small>
+                {t && <span className="when"><span><Icon name="calendar" size={15} /> {t.frequency === 'recurring' ? daysLabel(t.days) : t.frequency.replace('_', ' ')}</span><span><Icon name="clock" size={15} /> {ampm(t.start_time)} – {ampm(t.end_time)}</span></span>}
+              </span>
             </Link>
           );
         })}
@@ -114,15 +116,22 @@ export default function HouseholdHome() {
         .hh-big-card .go.dark { background: var(--forest); color: #fff; }
         .hh-arr { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; border: 1px solid var(--line); background: #fff; }
         .hh-arr + .hh-arr { margin-top: 8px; }
-        .hh-arr .who { flex: 1; min-width: 0; display: grid; }
+        .hh-arr .who { flex: 1; min-width: 0; display: grid; gap: 2px; }
+        .hh-arr .who .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .hh-arr .who .top strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .hh-arr .who strong { font-family: var(--font-display); font-size: 1.08rem; }
         .hh-arr .who small, .hh-arr .when { color: var(--ink-2); font-size: .82rem; }
-        .hh-arr .when { display: grid; gap: 2px; }
+        .hh-arr .when { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; }
         .hh-arr .when span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-        @media (max-width: 359px) { .hh-arr .when { display: none; } }
-        .hh-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-        .hh-mini-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--forest); }
-        .hh-mini-card span { display: grid; color: var(--ink); }
+        .hh-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+        .hh-mini-card { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--forest); }
+        .hh-mini-card span { display: grid; color: var(--ink); min-width: 0; }
+        .hh-mini-card strong { font-size: .95rem; overflow-wrap: normal; }
+        @media (max-width: 400px) {
+          .hh-mini { grid-template-columns: 1fr; gap: 8px; }
+          .hh-mini-card { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+          .hh-mini-card span { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        }
         .hh-mini-card small { color: var(--muted); font-size: .78rem; }
         .hh-visit { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.7); }
         .hh-visit + .hh-visit { margin-top: 8px; }

@@ -491,3 +491,14 @@ html[lang='te'] .k-hero h1, html[lang='hi'] .k-hero h1 { font-size: clamp(1.45re
 .k-dictate-mic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--sage-100); color: var(--forest); }
 .k-dictate-mic.on { background: #c2412b; color: #fff; animation: pulse-soft 1.2s ease-in-out infinite; }
 .k-dictate-mic:disabled { opacity: .5; }
+/* narrow-phone fixes: grids never exceed the screen, long words wrap, section heads stay on one line */
+.btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.btn-row .btn, .k-cta-row .btn { min-width: 0; white-space: normal; text-align: center; line-height: 1.2; }
+.k-cta-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.k-section-head h2 { min-width: 0; }
+.k-section-head .k-link { flex: none; }
+@media (max-width: 400px) {
+  .k-section-head h2 { font-size: 1.05em; }
+  .k-section-head h2 svg { width: 20px; height: 20px; }
+  .k-section { padding: 12px; }
+}
