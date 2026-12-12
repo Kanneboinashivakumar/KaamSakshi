@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Fraunces, Noto_Sans, Noto_Sans_Telugu, Noto_Serif_Telugu, Noto_Sans_Devanagari } from 'next/font/google';
 import { StoreProvider } from '@/lib/store';
 import { LiveToast } from '@/components/LiveToast';
+import { AutoTranslate } from '@/components/AutoTranslate';
 import './globals.css';
 
 const serif = Fraunces({ subsets: ['latin'], variable: '--f-serif', display: 'swap', axes: ['opsz'] });
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="te" className={`${serif.variable} ${sans.variable} ${teSans.variable} ${teSerif.variable} ${deva.variable}`}>
       <body>
         <a href="#main" className="sr-only">Skip to content</a>
-        <StoreProvider>{children}<LiveToast /></StoreProvider>
+        <StoreProvider>{children}<LiveToast /><AutoTranslate /></StoreProvider>
       </body>
     </html>
   );

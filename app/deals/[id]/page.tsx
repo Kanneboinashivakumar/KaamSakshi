@@ -159,10 +159,10 @@ export default function Deal() {
             else if (['invited', 'interested'].includes(c.status)) text = c.initiated_by === me.role ? `Waiting for ${other?.name} to accept your ${c.initiated_by === 'household' ? 'invitation' : 'interest'}.` : '';
             if (!text) return null;
             return (
-              <div className="k-note mt" role="status" style={{ alignItems: 'center' }}>
+              <div className="k-note mt" role="status" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
                 <Icon name="arrow" size={18} />
-                <span style={{ flex: 1 }}><strong>Next step: </strong>{text}</span>
-                {btn && <button className="btn btn-primary btn-sm" onClick={btn[1]}>{btn[0]}</button>}
+                <span style={{ flex: '1 1 220px' }}><strong>Next step: </strong>{text}</span>
+                {btn && <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={btn[1]}>{btn[0]}</button>}
               </div>
             );
           })()}
