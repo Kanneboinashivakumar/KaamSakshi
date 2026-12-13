@@ -68,7 +68,7 @@ function askContext(data: AppData, now: Date) {
 }
 
 export async function POST(req: Request) {
-  try { guardPublic(req, 'ai', 30, 1_000_000); } catch (e) { return handle(async () => { throw e; }); }
+  try { guardPublic(req, 'ai', 90, 1_000_000); } catch (e) { return handle(async () => { throw e; }); }
   const body = (await req.json().catch(() => null)) as { mode?: string; lang?: Lang; text?: string; data?: AppData } | null;
   const lang: Lang = body?.lang && ['te', 'hi', 'en'].includes(body.lang) ? body.lang : 'te';
   const text = typeof body?.text === 'string' ? body.text.slice(0, 2000) : '';

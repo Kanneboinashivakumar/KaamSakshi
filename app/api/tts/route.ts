@@ -4,7 +4,7 @@ import { guardPublic, handle } from '@/lib/http';
 
 export async function POST(req: Request) {
   return handle(async () => {
-  guardPublic(req, 'tts', 40, 8_000);
+  guardPublic(req, 'tts', 120, 8_000);
   if (!status().tts) return Response.json({ demo: true }, { status: 503 });
   const { text, lang } = (await req.json().catch(() => ({}))) as { text?: string; lang?: Lang };
   if (!text || typeof text !== 'string') return Response.json({ error: 'text required' }, { status: 400 });

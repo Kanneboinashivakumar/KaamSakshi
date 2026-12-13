@@ -229,7 +229,7 @@ export function showcasePasswordOk(given: unknown): boolean {
 }
 export const passwordLoginEnabled = () => demoMode() && (process.env.KS_SHOWCASE_PASSWORD ?? '').length >= 8;
 export function passwordAttempt(username: string, ip: string) {
-  rateLimit('pw-ip:' + ip, 20, 15 * 60_000);
+  rateLimit('pw-ip:' + ip, 60, 15 * 60_000);
   rateLimit('pw-user:' + username.toLowerCase(), 8, 15 * 60_000);
 }
 

@@ -5,6 +5,15 @@ import { tr, type Key } from './i18n';
 import { subscribePulse } from './pulse';
 import { installTabSession } from './tabsession';
 
+/** GET JSON, retrying network errors / 5xx (cold starts) so a blip doesn't look like "no account". 4xx → null. */
+async function getJson(url: string): Promise<any> {
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(url, { cache: 'no-store' }); if (r.status < 500) return r.ok ? r.json() : null; } catch { /* retry */ }
+    if (i === 3) throw new Error('unreachable');
+    await new Promise((ok) => setTimeout(ok, 500 * 2 ** i));
+  }
+}
+
 if (typeof window !== 'undefined') installTabSession(); // before any request is made
 
 const KEY = 'kaamsakshi:v1';
@@ -50,6 +59,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [services, setServices] = useState<Services>(null);
   const [account, setAccount] = useState<{ name: string; env: string } | null>(null);
   const [accountChecked, setAccountChecked] = useState(false);
+  const [saveRetry, setSaveRetry] = useState(0);
   const rev = useRef<number | null>(null);
   const skipSave = useRef(false);
   const dirty = useRef(false); // a local edit not yet saved to the account
@@ -58,9 +68,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData(load());
     fetch('/api/status').then((r) => r.json()).then(setServices).catch(() => setServices({ stt: false, tts: false, llm: false }));
     // Signed-in workers use their account ledger (shared with arrangements, payments and Ask); the phone-only diary stays untouched.
-    fetch('/api/auth/me').then((r) => r.json()).then(async (me) => {
+    getJson('/api/auth/me').then(async (me) => {
       if (me?.user?.role !== 'worker') return;
-      const l = await fetch('/api/ledger', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
+      const l = await getJson('/api/ledger');
       if (!l?.data) return;
       rev.current = l.rev; skipSave.current = true;
       setAccount({ name: me.user.name, env: me.user.env });
@@ -73,7 +83,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!account) return;
     return subscribePulse((p) => {
       if (p.ledgerRev == null || rev.current == null || p.ledgerRev <= rev.current || dirty.current) return;
-      fetch('/api/ledger', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((l) => {
+      getJson('/api/ledger').then((l) => {
         if (!l?.data || dirty.current) return;
         rev.current = l.rev; skipSave.current = true;
         setData((cur) => ({ ...l.data, settings: cur?.settings ?? l.data.settings }));
@@ -88,10 +98,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     dirty.current = true;
     const t = setTimeout(() => {
       fetch('/api/ledger', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data, rev: rev.current }) })
-        .then((r) => (r.ok ? r.json() : null)).then((r) => { if (!r) return; rev.current = r.rev; dirty.current = false; if (r.merged) { skipSave.current = true; setData(r.data); } }).catch(() => {});
+        .then((r) => (r.ok ? r.json() : r.status >= 500 ? Promise.reject() : null)).then((r) => { if (!r) return; rev.current = r.rev; dirty.current = false; if (r.merged) { skipSave.current = true; setData(r.data); } })
+        .catch(() => setTimeout(() => setSaveRetry((n) => n + 1), 3000)); // network/server blip: keep the edit and try again
     }, 800);
     return () => clearTimeout(t);
-  }, [data]);
+  }, [data, saveRetry]);
 
   useEffect(() => {
     if (!data) return;

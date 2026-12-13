@@ -4,7 +4,7 @@ import { guardPublic, handle } from '@/lib/http';
 
 export async function POST(req: Request) {
   return handle(async () => {
-  guardPublic(req, 'stt', 20, 4_500_000);
+  guardPublic(req, 'stt', 60, 4_500_000);
   if (!status().stt) return Response.json({ demo: true, error: 'STT not configured' }, { status: 503 });
   const fd = await req.formData();
   const audio = fd.get('audio');

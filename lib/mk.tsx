@@ -17,7 +17,15 @@ export interface Me { id: string; role: 'worker' | 'household'; name: string; la
 export class ApiError extends Error { status: number; fields?: string[]; constructor(status: number, code: string, fields?: string[]) { super(code); this.status = status; this.fields = fields; } }
 
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  // GETs are safe to repeat: ride out cold starts / network blips instead of showing an error or logging the user out.
+  for (let attempt = 0; method === 'GET' && attempt < 2; attempt++) {
+    try { const r = await fetch(path, { cache: 'no-store' }); if (r.status < 500) return finish<T>(r, method); } catch { /* retry */ }
+    await new Promise((ok) => setTimeout(ok, 400 * 3 ** attempt));
+  }
   const res = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  return finish<T>(res, method);
+}
+async function finish<T>(res: Response, method: string): Promise<T> {
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, j.error ?? 'error', j.fields);
   if (method !== 'GET') pokePulse(); // the other device learns about this within ~2 s; this device refreshes now
@@ -38,12 +46,20 @@ export function useMe(role?: Me['role'], opts: { allowIncomplete?: boolean } = {
   const [me, setMe] = useState<Me | null>(null);
   const router = useRouter();
   useEffect(() => {
-    api<{ user: Me | null }>('/api/auth/me').then((r) => {
+    let live = true, t: ReturnType<typeof setTimeout>;
+    const check = () => api<{ user: Me | null }>('/api/auth/me').then((r) => {
+      if (!live) return;
       if (!r.user) router.replace('/login');
       else if (!r.user.onboarded && !opts.allowIncomplete) router.replace('/onboarding');
       else if (role && r.user.role !== role) router.replace(r.user.role === 'household' ? '/h' : '/home');
       else setMe(r.user);
-    }).catch(() => router.replace('/login'));
+    }).catch((e) => {
+      if (!live) return;
+      if (e instanceof ApiError && e.status === 401) router.replace('/login');
+      else t = setTimeout(check, 2000); // server/network hiccup — not a sign-out
+    });
+    check();
+    return () => { live = false; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, router]);
   return me;
@@ -56,7 +72,10 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   useEffect(() => {
     let live = true;
     setError('');
-    fn().then((d) => live && setData(d)).catch((e) => live && setError(errText(e)));
+    fn().then((d) => { if (live) { setData(d); setError(''); } }).catch((e) => {
+      // A failed background refresh keeps the last good data on screen; only a first load shows the error.
+      if (live) setData((d) => { if (d == null) setError(errText(e)); return d; });
+    });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, n]);
