@@ -33,7 +33,10 @@ const MULT: Record<string, number> = {
 };
 
 /** Replace runs of number words with digits. ponytail: covers 1–12 × hundred/thousand, enough for hours & daily pay. */
+const nonLatin = (o: Record<string, number>) => Object.keys(o).filter((k) => !/^[a-z]/.test(k)).sort((a, b) => b.length - a.length).join('|');
+const JOINED = new RegExp(`(${nonLatin(UNITS)})(${nonLatin(MULT)})`, 'g'); // speech-to-text often writes "నాలుగువందలు" as one word
 export function wordsToDigits(text: string) {
+  text = text.replace(JOINED, '$1 $2');
   const tokens = text.split(/(\s+|[,.!?।])/);
   const out: string[] = [];
   let acc = 0, cur = 0, inNum = false;
@@ -61,9 +64,9 @@ const DUTY_WORDS: [Duty, RegExp][] = [
 ];
 
 const RX = {
-  hours: /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|గంటలు|గంటల|గంట|घंटे|घंटा|घण्टे)/i,
+  hours: /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|గంటలు|గంటల|గంట|అవర్స్|అవర్లు|అవర్|घंटे|घंटा|घण्टे|आवर्स|आवर)/i,
   money: /(?:₹|rs\.?|inr)\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:rupees?|rs|రూపాయలు|రూపాయల|रुपये|रुपए|रूपये)/gi,
-  notPaid: /not paid|didn'?t pay|haven'?t paid|yet to pay|still due|to be paid|pending|baaki|baki|ravali|raavali|ravalsi|ivvaledu|ivvali|bakaya|ఇవ్వలేదు|ఇంకా ఇవ్వ|ఇవ్వాలి|రాలేదు|రావాలి|రావాల్సి|బాకీ|బకాయి|नहीं दि|नहीं मिल|देना है|देने हैं|मिलना है|dena hai|dene hain|milna hai|बाकी|बकाया/i,
+  notPaid: /not paid|didn'?t pay|haven'?t paid|yet to pay|still due|to be paid|pending|పెండింగ్|పెండింగు|బ్యాలెన్స్|पेंडिंग|पैंडिंग|बैलेंस|baaki|baki|ravali|raavali|ravalsi|ivvaledu|ivvali|bakaya|ఇవ్వలేదు|ఇంకా ఇవ్వ|ఇవ్వాలి|రాలేదు|రావాలి|రావాల్సి|బాకీ|బకాయి|नहीं दि|नहीं मिल|देना है|देने हैं|मिलना है|dena hai|dene hain|milna hai|बाकी|बकाया/i,
   partial: /only|partial|half paid|కొంత|సగం|మాత్రమే|सिर्फ|केवल|आधा/i,
   today: /today|ఈరోజు|ఈ రోజు|ఇవాళ|आज/i,
   yesterday: /yesterday|నిన్న|कल/i,
@@ -101,6 +104,10 @@ export function extractFallback(text: string, data: Pick<AppData, 'households'>,
     // Spoken amounts often lack "₹/rupees" ("ఎనిమిది వందలు ఇచ్చారు"): treat other numbers ≥ 50 (not the hours) as money.
     const noHours = hm ? t.replace(hm[0], ' ') : t;
     for (const m of noHours.matchAll(/\d[\d,]*/g)) { const n = Number(m[0].replace(/,/g, '')); if (n >= 50 && n <= 200000) amounts.push(n); }
+  }
+  if (amounts.length === 1 && /out of|of the|అడిగితే|లో నుండి|में से|मांगे|माँगे/i.test(t)) {
+    const noHours = hm ? t.replace(hm[0], ' ') : t;
+    for (const m of noHours.matchAll(/\d[\d,]*/g)) { const n = Number(m[0].replace(/,/g, '')); if (n >= 50 && n <= 200000 && !amounts.includes(n)) amounts.push(n); }
   }
   let expectedPay: number | null = null;
   let receivedPay: number | null = null;

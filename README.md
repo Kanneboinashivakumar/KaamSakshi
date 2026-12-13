@@ -216,6 +216,7 @@ There's also an in-app **"How KaamSakshi works"** screen that shows which engine
   - language: code-mixed and romanized questions, question-vs-work-log routing
   - location matching
   - security: account isolation, role escalation, CSRF, sessions and logout, OTP and password brute force, rate limits, input validation, and no secrets in client code
+- **Voice accuracy benchmark:** 11 work entries and 4 money questions in Telugu, Hindi, English and code-mixed speech, spoken with Gnani's voice, transcribed by Gnani speech-to-text, then extracted. Run clean, with kitchen-style background chatter (10 dB) and with loud noise (5 dB). Every field (household, hours, agreed amount, amount received) was correct in **66 of 66** records, for both the Gemini path and the offline backup engine, and **12 of 12** questions were answered instead of being saved as work. Synthetic voices are not real workers; field testing with real accents is the next step.
 - **End-to-end checks in a real browser** with two separate sessions: invite, accept, chat, propose, both confirm, payment, acknowledgement, voice question and review, with the other phone updating live.
 
 ---

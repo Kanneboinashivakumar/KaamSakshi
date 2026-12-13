@@ -61,6 +61,16 @@ for (const t of ['నిన్న రమ్య గారి ఇంట్లో 4
   const x = extractFallback(t, seedData(new Date()), 'te', new Date());
   assert.equal(x.receivedPay, 0, t); assert.equal(x.paymentStatus, 'pending', t);
 }
+// speech-to-text quirks found by the voice benchmark
+{
+  const d = seedData(new Date());
+  const a = extractFallback('శేఖర్ గారి ఇంట్లో రెండు గంటలు బట్టలు ఉతికాను నాలుగువందలు అడిగితే రెండువందలు ఇచ్చారు.', d, 'te', new Date());
+  assert.deepEqual([a.expectedPay, a.receivedPay, a.paymentStatus], [400, 200, 'partial'], 'joined Telugu number words');
+  assert.equal(extractFallback('ప్రియా మేడం హౌస్ లో నాలుగు అవర్స్ క్లీనింగ్ payment ఆరు వందలు పెండింగ్.', d, 'te', new Date()).receivedPay, 0, '"పెండింగ్" = not yet paid');
+  assert.equal(extractFallback('ఈరోజు ప్రియా మేడం హౌస్ లో నాలుగు అవర్స్ క్లీనింగ్ చేశాను payment ఆరు వందలు pending.', d, 'te', new Date()).hours, 4, '"అవర్స్" = hours');
+  const b = extractFallback("I worked 2 hours at Shekhar's house washing clothes, he paid 200 out of 400 rupees.", d, 'en', new Date());
+  assert.deepEqual([b.expectedPay, b.receivedPay, b.paymentStatus], [400, 200, 'partial'], '"200 out of 400" is a part payment');
+}
 console.log('fallback tests passed');
 
 // Mixed-script LLM questions are replaced by clean defaults
